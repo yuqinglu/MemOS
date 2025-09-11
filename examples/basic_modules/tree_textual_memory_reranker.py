@@ -57,7 +57,7 @@ query_embedding = embedder.embed([query])[0]
 graph_config = GraphDBConfigFactory(
     backend="neo4j",
     config={
-        "uri": "bolt://localhost:7687",
+        "uri": "bolt://localhost:7688",
         "user": "neo4j",
         "password": "12345678",
         "db_name": "user06alice",

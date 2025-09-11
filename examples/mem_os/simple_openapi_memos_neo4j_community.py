@@ -44,7 +44,7 @@ embedder_config = {
 EMBEDDING_DIMENSION = 3072
 
 # 1.2 Set neo4j config
-neo4j_uri = os.getenv("NEO4J_URI", "bolt://localhost:7687")
+neo4j_uri = os.getenv("NEO4J_URI", "bolt://localhost:7688")
 
 # 1.3  Create MOS Config
 config = {

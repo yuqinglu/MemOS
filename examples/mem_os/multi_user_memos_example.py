@@ -82,7 +82,7 @@ def get_config(user_name):
                     "graph_db": {
                         "backend": "neo4j",
                         "config": {
-                            "uri": os.getenv("NEO4J_URI", "bolt://localhost:7687"),
+                            "uri": os.getenv("NEO4J_URI", "bolt://localhost:7688"),
                             "user": os.getenv("NEO4J_USER", "neo4j"),
                             "password": os.getenv("NEO4J_PASSWORD", "12345678"),
                             "db_name": os.getenv(

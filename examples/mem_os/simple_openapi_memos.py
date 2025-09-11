@@ -33,7 +33,7 @@ openapi_config = {
     "api_base": os.getenv("OPENAI_API_BASE", "https://api.openai.com/v1"),
 }
 # 1.2 Set neo4j config
-neo4j_uri = os.getenv("NEO4J_URI", "bolt://localhost:7687")
+neo4j_uri = os.getenv("NEO4J_URI", "bolt://localhost:7688")
 
 # 1.3  Create MOS Config
 config = {

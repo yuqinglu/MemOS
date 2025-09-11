@@ -31,6 +31,25 @@ retriever_config = InternetRetrieverConfigFactory.model_validate(
             "reader": {  # Reader config for chunking web content
                 "backend": "simple_struct",
                 "config": {  # your simple struct reader config
+                    "llm": {
+                        "backend": "ollama",
+                        "config": {
+                            "model_name_or_path": "qwen3:0.6b",
+                        },
+                    },
+                    "embedder": {
+                        "backend": "ollama",
+                        "config": {
+                            "model_name_or_path": "nomic-embed-text:latest",
+                        },
+                    },
+                    "chunker": {
+                        "backend": "sentence",
+                        "config": {
+                            "chunk_size": 512,
+                            "chunk_overlap": 50,
+                        },
+                    },
                 },
             },
         },

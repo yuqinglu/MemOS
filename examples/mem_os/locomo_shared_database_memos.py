@@ -76,7 +76,7 @@ def get_user_configs(user_name):
 
 # === Get Memory Cube Config ===
 def get_mem_cube_config(user_name):
-    neo4j_uri = os.getenv("NEO4J_URI", "bolt://localhost:7687")
+    neo4j_uri = os.getenv("NEO4J_URI", "bolt://localhost:7688")
     neo4j_config = {
         "uri": neo4j_uri,
         "user": "neo4j",

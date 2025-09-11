@@ -22,11 +22,11 @@ llm = LLMFactory.from_config(config)
 # Task input
 task = "When did Caroline go to the LGBTQ support group?"
 
-parser = TaskGoalParser(llm, mode="fast")
+parser = TaskGoalParser(llm)
 
 time_init = time.time()
 # Parse task goal
-result = parser.parse(task)
+result = parser.parse(task, mode="fast")
 
 # Print output
 print("=== Parsed Result ===")
@@ -36,12 +36,12 @@ print("tags:", result.tags)
 print("goal_type:", result.goal_type)
 print("time:", time.time() - time_init)
 
-parser = TaskGoalParser(llm, mode="fine")
+parser = TaskGoalParser(llm)
 
 time_init = time.time()
 
 # Parse task goal
-result = parser.parse(task)
+result = parser.parse(task, mode="fine")
 
 # Print output
 print("=== Parsed Result ===")

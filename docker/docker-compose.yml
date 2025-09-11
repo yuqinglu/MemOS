@@ -23,13 +23,13 @@ services:
       - memos_network
 
   neo4j:
-    image: neo4j:5.26.4
+    image: neo4j:5.26.4-enterprise
     container_name: neo4j-docker
     ports:
-      - "7474:7474"   # HTTP
-      - "7687:7687"   # Bolt
+      - "7475:7474"   # HTTP (host 7475 -> container 7474) to avoid conflict
+      - "7688:7687"   # Bolt (host 7688 -> container 7687) to avoid conflict
     healthcheck:
-      test: wget http://localhost:7687 || exit 1
+      test: wget http://localhost:7474 || exit 1
       interval: 1s
       timeout: 10s
       retries: 20
@@ -65,3 +65,7 @@ volumes:
 networks:
   memos_network:
     driver: bridge
+    ipam:
+      config:
+        - subnet: 172.29.0.0/16
+          gateway: 172.29.0.1

@@ -57,7 +57,7 @@ def example_multi_db(db_name: str = "paper"):
     config = GraphDBConfigFactory(
         backend="nebular",
         config={
-            "uri": json.loads(os.getenv("NEBULAR_HOSTS", "localhost")),
+            "uri": os.getenv("NEBULAR_HOSTS", "localhost"),
             "user": os.getenv("NEBULAR_USER", "root"),
             "password": os.getenv("NEBULAR_PASSWORD", "xxxxxx"),
             "space": db_name,

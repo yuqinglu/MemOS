@@ -1,5 +1,3 @@
-import os
-
 from datetime import datetime
 
 from memos.configs.embedder import EmbedderConfigFactory
@@ -11,12 +9,9 @@ from memos.memories.textual.item import TextualMemoryItem, TreeNodeTextualMemory
 
 embedder_config = EmbedderConfigFactory.model_validate(
     {
-        "backend": "universal_api",
+        "backend": "ollama",
         "config": {
-            "provider": "openai",
-            "api_key": os.getenv("OPENAI_API_KEY", "sk-xxxxx"),
-            "model_name_or_path": "text-embedding-3-large",
-            "base_url": os.getenv("OPENAI_API_BASE", "https://api.openai.com/v1"),
+            "model_name_or_path": "nomic-embed-text:latest",
         },
     }
 )
@@ -32,19 +27,31 @@ def example_multi_db(db_name: str = "paper"):
     config = GraphDBConfigFactory(
         backend="neo4j",
         config={
-            "uri": "bolt://localhost:7687",
+            "uri": "bolt://localhost:7688",
             "user": "neo4j",
             "password": "12345678",
             "db_name": db_name,
             "auto_create": True,
-            "embedding_dimension": 3072,
+            "embedding_dimension": 768,  # nomic-embed-text model dimension
             "use_multi_db": True,
         },
     )
 
     # Step 2: Instantiate the graph store
     graph = GraphStoreFactory.from_config(config)
+
+    # Step 2.5: Clear existing data and recreate index with correct dimensions
     graph.clear()
+
+    # Drop existing vector index if it exists (to handle dimension mismatch)
+    try:
+        with graph.driver.session(database=db_name) as session:
+            session.run("DROP INDEX memory_vector_index IF EXISTS")
+    except Exception as e:
+        print(f"Note: Could not drop existing index: {e}")
+
+    # Force recreate the vector index with correct dimensions
+    graph.create_index(dimensions=768)
 
     # Step 3: Create topic node
     topic = TextualMemoryItem(
@@ -271,14 +278,14 @@ def example_shared_db(db_name: str = "shared-traval-group"):
         config = GraphDBConfigFactory(
             backend="neo4j",
             config={
-                "uri": "bolt://localhost:7687",
+                "uri": "bolt://localhost:7688",
                 "user": "neo4j",
                 "password": "12345678",
                 "db_name": db_name,
                 "user_name": user_name,
                 "use_multi_db": False,
                 "auto_create": True,
-                "embedding_dimension": 3072,
+                "embedding_dimension": 768,  # nomic-embed-text model dimension
             },
         )
         # Step 2: Instantiate graph store
@@ -336,12 +343,12 @@ def example_shared_db(db_name: str = "shared-traval-group"):
     config_alice = GraphDBConfigFactory(
         backend="neo4j",
         config={
-            "uri": "bolt://localhost:7687",
+            "uri": "bolt://localhost:7688",
             "user": "neo4j",
             "password": "12345678",
             "db_name": db_name,
             "user_name": user_list[0],
-            "embedding_dimension": 3072,
+            "embedding_dimension": 768,
         },
     )
     graph_alice = GraphStoreFactory.from_config(config_alice)
@@ -365,21 +372,21 @@ def run_user_session(
         config = GraphDBConfigFactory(
             backend="neo4j-community",
             config={
-                "uri": "bolt://localhost:7687",
+                "uri": "bolt://localhost:7688",
                 "user": "neo4j",
                 "password": "12345678",
                 "db_name": db_name,
                 "user_name": user_name,
                 "use_multi_db": False,
                 "auto_create": False,  # Neo4j Community does not allow auto DB creation
-                "embedding_dimension": 3072,
+                "embedding_dimension": 768,  # nomic-embed-text model dimension
                 "vec_config": {
                     # Pass nested config to initialize external vector DB
                     # If you use qdrant, please use Server instead of local mode.
                     "backend": "qdrant",
                     "config": {
                         "collection_name": "neo4j_vec_db",
-                        "vector_dimension": 3072,
+                        "vector_dimension": 768,
                         "distance_metric": "cosine",
                         "host": "localhost",
                         "port": 6333,
@@ -391,14 +398,14 @@ def run_user_session(
         config = GraphDBConfigFactory(
             backend="neo4j",
             config={
-                "uri": "bolt://localhost:7687",
+                "uri": "bolt://localhost:7688",
                 "user": "neo4j",
                 "password": "12345678",
                 "db_name": db_name,
                 "user_name": user_name,
                 "use_multi_db": False,
                 "auto_create": True,
-                "embedding_dimension": 3072,
+                "embedding_dimension": 768,  # nomic-embed-text model dimension
             },
         )
     graph = GraphStoreFactory.from_config(config)
